@@ -1,5 +1,5 @@
 /* ============================================================
-   MAYA MART – app.js v8 (Blinkit Split-Pane + mayamart-images CDN)
+   MAYA MART – app.js v10 (Full Bilingual Sheet + Description_hi Edition) (Blinkit Split-Pane + mayamart-images CDN)
    Connected to:
    - Google Sheet: TRIAL 001 -> 'mayamartmau.in' tab (14-Col Feed)
    - Image Repo:   github.com/amargupta-1/mayamart-images (<Marg_ID>.webp)
@@ -20,7 +20,7 @@ const CONFIG = {
   DEBOUNCE_MS:         260,
   RECENT_MAX:          10,
   STORE_NAME:          'Maya Mart',
-  CACHE_KEY:           'mm_products_v8',
+  CACHE_KEY:           'mm_products_v10',
   CACHE_TTL:           15 * 60 * 1000, // 15 minutes
   EXCLUDED_CATEGORIES: ['UNCATEGORIZED STAGING', '-BLANK-', 'BLANK', '']
 };
@@ -231,6 +231,7 @@ function applyLanguage() {
 
   if (allProducts.length) {
     buildCategoryNav();
+    buildCategoryGrid();
     buildTaxonomyBars();
     updateTitle();
     applyFiltersAndRender();
@@ -289,6 +290,115 @@ const SUBCAT_KEYWORD_ICONS = [
   { keys: ['BABY', 'DIAPER', 'WIPE'], icon: '👶' },
   { keys: ['BATTERY', 'BULB', 'LED', 'ELECTRICAL'], icon: '🔋' }
 ];
+
+
+// Built-in Instant Hindi Dictionaries for Categories, Subcategories & Pack Sizes
+const MAIN_CAT_HI = {
+  'GROCERY & KITCHEN': 'किराना और रसोई',
+  'PERSONAL CARE': 'पर्सनल केयर',
+  'CLEANING & HOUSEHOLD': 'सफाई और घरेलू सामान',
+  'SNACKS & MUNCHIES': 'स्नैक्स और नमकीन',
+  'POOJA NEEDS': 'पूजा सामग्री',
+  'BREAKFAST & BEVERAGES': 'नाश्ता और पेय पदार्थ',
+  'DAIRY & BREAKFAST': 'डेयरी और नाश्ता',
+  'BEVERAGES & TEA': 'चाय और पेय पदार्थ',
+  'PACKAGED & INSTANT FOOD': 'पैकेज्ड और इंस्टेंट फूड',
+  'SWEETS & CHOCOLATES': 'मिठाई और चॉकलेट',
+  'HEALTH & WELLNESS': 'स्वास्थ्य और वेलनेस',
+  'BABY CARE': 'बेबी केयर',
+  'ELECTRONICS & ELECTRICALS': 'इलेक्ट्रॉनिक्स और इलेक्ट्रिकल',
+  'GENERAL GROCERY': 'जनरल किराना'
+};
+
+const SUBCAT_HI = {
+  'SPICES & SEASONINGS': 'मसाले और सीज़निंग',
+  'NAMKEEN & SAVOURIES': 'नमकीन और स्नैक्स',
+  'HAIR OILS': 'हेयर ऑयल (बालों का तेल)',
+  'BISCUITS & COOKIES': 'बिस्किट और कुकीज़',
+  'INCENSE STICKS & AGARBATTI': 'अगरबत्ती और धूप',
+  'ORAL CARE & TOOTHPASTE': 'ओरल केयर और टूथपेस्ट',
+  'LAUNDRY CARE': 'कपड़े धोने का सामान',
+  'ATTA, FLOURS & SOOJI': 'आटा, बेसन और सूजी',
+  'RICE & RICE PRODUCTS': 'चावल और पोहा',
+  'DALS & PULSES': 'दालें और दलहन',
+  'OILS & GHEE': 'खाद्य तेल और घी',
+  'EDIBLE OILS & GHEE': 'खाद्य तेल और घी',
+  'DRY FRUITS & NUTS': 'ड्राई फ्रूट्स और मेवे',
+  'SUGAR, JAGGERY & SALT': 'चीनी, गुड़ और नमक',
+  'SALT, SUGAR & JAGGERY': 'नमक, चीनी और गुड़',
+  'TEA & COFFEE': 'चाय और कॉफी',
+  'JUICES & COLD DRINKS': 'जूस और कोल्ड ड्रिंक्स',
+  'CHOCOLATES & CANDIES': 'चॉकलेट और टॉफी',
+  'NOODLES & PASTA': 'नूडल्स और पास्ता',
+  'SAUCES & SPREADS': 'सॉस, केचप और जैम',
+  'PICKLES & CHUTNEYS': 'अचार और चटनी',
+  'BATHING SOAPS & BODY WASH': 'नहाने का साबुन और बॉडी वॉश',
+  'SHAMPOO & CONDITIONER': 'शैंपू और कंडीशनर',
+  'SKIN & FACE CARE': 'त्वचा और फेस केयर',
+  'DISHWASH & UTENSIL CLEANERS': 'बर्तन धोने का सामान',
+  'FLOOR & TOILET CLEANERS': 'फर्श और टॉयलेट क्लीनर',
+  'BROOMS, MOPS & BRUSHES': 'झाड़ू, पोंछा और ब्रश',
+  'POOJA ESSENTIALS': 'पूजा की अन्य सामग्री',
+  'DIAPERS & BABY WIPES': 'डायपर और बेबी वाइप्स',
+  'BATTERIES & ELECTRICALS': 'बैटरी और इलेक्ट्रिकल'
+};
+
+function getLocalizedCategory(catEn, catHiFromSheet) {
+  if (currentLang !== 'hi') return catEn;
+  if (catHiFromSheet && catHiFromSheet.trim()) return catHiFromSheet.trim();
+  const key = String(catEn || '').toUpperCase().trim();
+  return MAIN_CAT_HI[key] || catEn;
+}
+
+function getLocalizedSubcategory(subEn, subHiFromSheet) {
+  if (currentLang !== 'hi') return subEn;
+  if (subHiFromSheet && subHiFromSheet.trim()) return subHiFromSheet.trim();
+  const key = String(subEn || '').toUpperCase().trim();
+  return SUBCAT_HI[key] || subEn;
+}
+
+function getLocalizedBrand(brandEn, brandHiFromSheet) {
+  if (currentLang !== 'hi') return brandEn;
+  if (brandHiFromSheet && brandHiFromSheet.trim()) return brandHiFromSheet.trim();
+  const key = String(brandEn || '').toUpperCase().trim();
+  return MAIN_CAT_HI[key] || SUBCAT_HI[key] || brandEn;
+}
+
+function getLocalizedTitle(p) {
+  if (currentLang === 'hi' && p.title_hi && p.title_hi.trim()) return p.title_hi.trim();
+  return p.title;
+}
+
+function getLocalizedPack(itemOrPack) {
+  if (!itemOrPack) return '';
+  if (typeof itemOrPack === 'object') {
+    if (currentLang === 'hi' && itemOrPack.description_hi && itemOrPack.description_hi.trim()) {
+      return itemOrPack.description_hi.trim();
+    }
+    return getLocalizedPack(itemOrPack.packSize || '');
+  }
+  const packStr = String(itemOrPack);
+  if (!packStr || currentLang !== 'hi') return packStr;
+  return packStr
+    .replace(/\bPACK OF\s*(\d+)\b/gi, '$1 का पैक')
+    .replace(/\bKG\b/gi, 'किग्रा')
+    .replace(/\bGMS?\b/gi, 'ग्राम')
+    .replace(/(\d+(?:\.\d+)?)\s*G\b/gi, '$1 ग्राम')
+    .replace(/\bPKT\b/gi, 'पैकेट')
+    .replace(/\b(?:PC|PCS|N|U)\b/gi, 'पीस')
+    .replace(/\bML\b/gi, 'मिली')
+    .replace(/\bLTRS?\b/gi, 'लीटर')
+    .replace(/(\d+(?:\.\d+)?)\s*L\b/gi, '$1 लीटर');
+}
+
+function getLocalizedCategory_raw_(catEn, sheetVal) {
+  if (sheetVal && sheetVal.trim()) return sheetVal.trim();
+  return MAIN_CAT_HI[String(catEn || '').toUpperCase().trim()] || '';
+}
+function getLocalizedSubcategory_raw_(subEn, sheetVal) {
+  if (sheetVal && sheetVal.trim()) return sheetVal.trim();
+  return SUBCAT_HI[String(subEn || '').toUpperCase().trim()] || '';
+}
 
 function getCatIcon(cat) {
   const key = String(cat || '').toUpperCase().trim();
@@ -611,8 +721,13 @@ function parseStorefrontTable(table) {
   const iImg     = idxOf('image_link', 7);
   const iGtin    = idxOf('gtin', 9);
   const iBrand   = idxOf('brand', 10);
-  const iMainCat = idxOf('main_category', 11);
-  const iSubCat  = idxOf('subcategory', 12);
+  const iMainCat   = idxOf('main_category', 11);
+  const iSubCat    = idxOf('subcategory', 12);
+  const iTitleHi   = idxOf('title_hi', 14);
+  const iBrandHi   = idxOf('brand_hi', 15);
+  const iMainCatHi = idxOf('category_hi', 16);
+  const iSubCatHi  = idxOf('subcategory_hi', 17);
+  const iDescHi    = idxOf('description_hi', 18);
 
   const cellVal = (row, idx) => {
     if (!row.c || !row.c[idx]) return '';
@@ -659,10 +774,17 @@ function parseStorefrontTable(table) {
     const imgSources = buildProductImageSources(id, rawImage);
     const barcode = cellVal(row, iGtin);
 
+    const titleHi   = cellVal(row, iTitleHi);
+    const brandHi   = cellVal(row, iBrandHi);
+    const mainCatHi = getLocalizedCategory_raw_(mainCatRaw, cellVal(row, iMainCatHi));
+    const subCatHi  = getLocalizedSubcategory_raw_(subCatRaw, cellVal(row, iSubCatHi));
+
     products.push({
       id: String(id),
       title,
+      title_hi: titleHi,
       packSize: desc,
+      description_hi: cellVal(row, iDescHi),
       mrp: originalMrp,
       sale_price: finalPrice,
       stock_quantity: stockQty,
@@ -673,8 +795,11 @@ function parseStorefrontTable(table) {
       image3: imgSources.tertiary,
       barcode,
       brand,
+      brand_hi: brandHi,
       category: mainCatRaw,
-      subcategory: subCatRaw
+      category_hi: mainCatHi,
+      subcategory: subCatRaw,
+      subcategory_hi: subCatHi
     });
   });
 
@@ -700,7 +825,9 @@ function buildCategoryNav() {
   navInner.innerHTML = '';
   navInner.appendChild(makeMainPill('ALL', `${t('allPill')} (${allProducts.length})`));
   cats.forEach(cat => {
-    navInner.appendChild(makeMainPill(cat, `${getCatIcon(cat)} ${cat}`));
+    const sample = allProducts.find(p => p.category === cat);
+    const labelCat = getLocalizedCategory(cat, sample && sample.category_hi);
+    navInner.appendChild(makeMainPill(cat, `${getCatIcon(cat)} ${labelCat}`));
   });
 }
 
@@ -720,12 +847,17 @@ function buildCategoryGrid() {
   const cats = getAllCategories();
   const grid = document.getElementById('catGrid');
   grid.innerHTML = cats.map(cat => {
+    const sample       = allProducts.find(p => p.category === cat);
+    const labelCat     = getLocalizedCategory(cat, sample && sample.category_hi);
     const inStockCount = allProducts.filter(p => p.category === cat && p.inStock).length;
     const totalCount   = allProducts.filter(p => p.category === cat).length;
+    const countLabel   = currentLang === 'hi'
+      ? `${inStockCount} उपलब्ध · कुल ${totalCount}`
+      : `${inStockCount} in stock · ${totalCount} total`;
     return `<button class="cat-card${cat === activeCategory ? ' active' : ''}" data-cat="${escHtml(cat)}">
       <div class="cat-card-icon">${getCatIcon(cat)}</div>
-      <div class="cat-card-name">${escHtml(cat)}</div>
-      <div class="cat-card-count">${inStockCount} in stock · ${totalCount} total</div>
+      <div class="cat-card-name">${escHtml(labelCat)}</div>
+      <div class="cat-card-count">${countLabel}</div>
     </button>`;
   }).join('');
 
@@ -782,7 +914,7 @@ function buildTaxonomyBars() {
   const subMeta = {};
   catProds.forEach(p => {
     if (!subMeta[p.subcategory]) {
-      subMeta[p.subcategory] = { total: 0, inStock: 0, mainCat: p.category };
+      subMeta[p.subcategory] = { total: 0, inStock: 0, mainCat: p.category, subHi: p.subcategory_hi };
     }
     subMeta[p.subcategory].total += 1;
     if (p.inStock) subMeta[p.subcategory].inStock += 1;
@@ -791,7 +923,10 @@ function buildTaxonomyBars() {
   const subs = Object.entries(subMeta).sort((a, b) => b[1].inStock - a[1].inStock || b[1].total - a[1].total);
 
   if (sidebarHeader) {
-    sidebarHeader.textContent = activeCategory === 'ALL' ? t('allAisles') : activeCategory;
+    const activeCatSample = catProds[0];
+    sidebarHeader.textContent = activeCategory === 'ALL'
+      ? t('allAisles')
+      : getLocalizedCategory(activeCategory, activeCatSample && activeCatSample.category_hi);
   }
 
   let railHtml = `
@@ -805,11 +940,12 @@ function buildTaxonomyBars() {
 
   subs.forEach(([sub, info]) => {
     const icon = getSubcatIcon(sub, info.mainCat);
+    const labelSub = getLocalizedSubcategory(sub, info.subHi);
     railHtml += `
       <button class="sub-rail-item${activeSubcategory === sub ? ' active' : ''}" data-sub="${escHtml(sub)}">
         <div class="sub-rail-icon">${icon}</div>
         <div class="sub-rail-text">
-          <span class="sub-rail-name">${escHtml(sub)}</span>
+          <span class="sub-rail-name">${escHtml(labelSub)}</span>
           <span class="sub-rail-count">${info.inStock}/${info.total}</span>
         </div>
       </button>`;
@@ -824,20 +960,22 @@ function buildTaxonomyBars() {
   let scoped = catProds;
   if (activeSubcategory !== 'ALL') scoped = scoped.filter(p => p.subcategory === activeSubcategory);
 
-  const brandCounts = {};
+  const brandMeta = {};
   scoped.forEach(p => {
     if (p.brand && p.brand !== 'Other') {
-      brandCounts[p.brand] = (brandCounts[p.brand] || 0) + 1;
+      if (!brandMeta[p.brand]) brandMeta[p.brand] = { count: 0, brandHi: p.brand_hi };
+      brandMeta[p.brand].count += 1;
     }
   });
-  const brands = Object.entries(brandCounts).sort((a, b) => b[1] - a[1]);
+  const brands = Object.entries(brandMeta).sort((a, b) => b[1].count - a[1].count);
 
   let brandHtml = `<button class="brand-pill${activeBrand === 'ALL' ? ' active' : ''}" data-brand="ALL">
     ${t('allBrands')} (${scoped.length})
   </button>`;
-  brands.forEach(([b, count]) => {
+  brands.forEach(([b, info]) => {
+    const labelBrand = getLocalizedBrand(b, info.brandHi);
     brandHtml += `<button class="brand-pill${activeBrand === b ? ' active' : ''}" data-brand="${escHtml(b)}">
-      ${escHtml(b)} (${count})
+      ${escHtml(labelBrand)} (${info.count})
     </button>`;
   });
   brandStrip.innerHTML = brandHtml;
@@ -847,9 +985,19 @@ function buildTaxonomyBars() {
 
   // 3. Breadcrumb trail
   const crumbs = [];
-  if (activeCategory !== 'ALL')    crumbs.push(`<span class="breadcrumb-crumb">${escHtml(activeCategory)}</span>`);
-  if (activeSubcategory !== 'ALL') crumbs.push(`<span>›</span><span class="breadcrumb-crumb">${escHtml(activeSubcategory)}</span>`);
-  if (activeBrand !== 'ALL')       crumbs.push(`<span>›</span><span class="breadcrumb-crumb">Brand: ${escHtml(activeBrand)}</span>`);
+  if (activeCategory !== 'ALL') {
+    const sCat = allProducts.find(p => p.category === activeCategory);
+    crumbs.push(`<span class="breadcrumb-crumb">${escHtml(getLocalizedCategory(activeCategory, sCat && sCat.category_hi))}</span>`);
+  }
+  if (activeSubcategory !== 'ALL') {
+    const sSub = allProducts.find(p => p.subcategory === activeSubcategory);
+    crumbs.push(`<span>›</span><span class="breadcrumb-crumb">${escHtml(getLocalizedSubcategory(activeSubcategory, sSub && sSub.subcategory_hi))}</span>`);
+  }
+  if (activeBrand !== 'ALL') {
+    const sBr = allProducts.find(p => p.brand === activeBrand);
+    const bPrefix = currentLang === 'hi' ? 'ब्रांड:' : 'Brand:';
+    crumbs.push(`<span>›</span><span class="breadcrumb-crumb">${bPrefix} ${escHtml(getLocalizedBrand(activeBrand, sBr && sBr.brand_hi))}</span>`);
+  }
 
   if (crumbs.length) {
     crumbWrap.classList.remove('hidden');
@@ -882,9 +1030,13 @@ function applyFiltersAndRender() {
     const q = searchQuery.toLowerCase();
     prods = prods.filter(p =>
       p.title.toLowerCase().includes(q) ||
+      (p.title_hi && p.title_hi.toLowerCase().includes(q)) ||
       p.brand.toLowerCase().includes(q) ||
+      (p.brand_hi && p.brand_hi.toLowerCase().includes(q)) ||
       p.category.toLowerCase().includes(q) ||
+      (p.category_hi && p.category_hi.toLowerCase().includes(q)) ||
       p.subcategory.toLowerCase().includes(q) ||
+      (p.subcategory_hi && p.subcategory_hi.toLowerCase().includes(q)) ||
       p.id.toLowerCase().includes(q) ||
       p.barcode.toLowerCase().includes(q)
     );
@@ -983,8 +1135,14 @@ function showSuggestions(q) {
       box.classList.remove('open');
       return;
     }
+    const ql = q.toLowerCase();
     const matches = allProducts
-      .filter(p => p.title.toLowerCase().includes(q.toLowerCase()) || p.brand.toLowerCase().includes(q.toLowerCase()))
+      .filter(p =>
+        p.title.toLowerCase().includes(ql) ||
+        (p.title_hi && p.title_hi.toLowerCase().includes(ql)) ||
+        p.brand.toLowerCase().includes(ql) ||
+        (p.brand_hi && p.brand_hi.toLowerCase().includes(ql))
+      )
       .sort((a, b) => (a.inStock === b.inStock ? 0 : a.inStock ? -1 : 1))
       .slice(0, 6);
 
@@ -994,14 +1152,23 @@ function showSuggestions(q) {
       return;
     }
 
-    box.innerHTML = matches.map(p => `
+    box.innerHTML = matches.map(p => {
+      const dispTitle = getLocalizedTitle(p);
+      const dispPack  = getLocalizedPack(p);
+      const dispBrand = getLocalizedBrand(p.brand, p.brand_hi);
+      const dispSub   = getLocalizedSubcategory(p.subcategory, p.subcategory_hi);
+      const stockLbl  = p.inStock
+        ? (currentLang === 'hi' ? 'उपलब्ध' : 'In Stock')
+        : (currentLang === 'hi' ? 'स्टॉक खत्म' : 'Out of Stock');
+      return `
       <div class="suggestion-item" data-id="${escHtml(p.id)}">
         <div style="flex:1">
-          <div class="suggestion-name">${escHtml(p.title)} ${p.packSize ? `(${escHtml(p.packSize)})` : ''}</div>
-          <div class="suggestion-meta">${escHtml(p.brand)} · ${escHtml(p.subcategory)} · ${p.inStock ? 'In Stock' : 'Out of Stock'}</div>
+          <div class="suggestion-name">${escHtml(dispTitle)} ${dispPack ? `(${escHtml(dispPack)})` : ''}</div>
+          <div class="suggestion-meta">${escHtml(dispBrand)} · ${escHtml(dispSub)} · ${stockLbl}</div>
         </div>
         <div style="font-weight:800;color:var(--primary);font-size:.86rem">${p.sale_price > 0 ? '₹' + p.sale_price : ''}</div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
 
     box.classList.add('open');
     box.querySelectorAll('.suggestion-item').forEach(item => {
@@ -1075,14 +1242,14 @@ function createProductCard(p) {
       </button>
     </div>
     <div class="product-card-body" style="cursor:pointer;">
-      ${p.brand && p.brand !== 'Other' ? `<div class="product-card-brand">${escHtml(p.brand)}</div>` : ''}
-      <div class="product-card-name">${escHtml(p.title)}</div>
-      ${p.packSize ? `<span class="product-card-pack">${escHtml(p.packSize)}</span>` : ''}
+      ${p.brand && p.brand !== 'Other' ? `<div class="product-card-brand">${escHtml(getLocalizedBrand(p.brand, p.brand_hi))}</div>` : ''}
+      <div class="product-card-name">${escHtml(getLocalizedTitle(p))}</div>
+      ${p.packSize ? `<span class="product-card-pack">${escHtml(getLocalizedPack(p))}</span>` : ''}
       <div class="product-card-avail ${!inStock ? 'out-stock' : lowStock ? 'low-stock' : 'in-stock'}">
         ${!inStock
           ? t('outStockBadge')
           : lowStock
-            ? `● Only ${p.stock_quantity} left`
+            ? (currentLang === 'hi' ? `● केवल ${p.stock_quantity} बचे हैं` : `● Only ${p.stock_quantity} left`)
             : t('inStockBadge')}
       </div>
     </div>
@@ -1213,11 +1380,11 @@ function openQuickView(p) {
            onerror="handleProductImgError(this)" />
     </div>
     <div class="qv-info">
-      <div class="qv-cat">${escHtml(p.category)} › ${escHtml(p.subcategory)}</div>
-      <div class="qv-name">${escHtml(p.title)}</div>
+      <div class="qv-cat">${escHtml(getLocalizedCategory(p.category, p.category_hi))} › ${escHtml(getLocalizedSubcategory(p.subcategory, p.subcategory_hi))}</div>
+      <div class="qv-name">${escHtml(getLocalizedTitle(p))}</div>
       <div class="qv-metas">
-        ${p.brand && p.brand !== 'Other' ? `<span class="qv-meta-tag">🏷️ ${escHtml(p.brand)}</span>` : ''}
-        ${p.packSize ? `<span class="qv-meta-tag">⚖️ ${escHtml(p.packSize)}</span>` : ''}
+        ${p.brand && p.brand !== 'Other' ? `<span class="qv-meta-tag">🏷️ ${escHtml(getLocalizedBrand(p.brand, p.brand_hi))}</span>` : ''}
+        ${p.packSize ? `<span class="qv-meta-tag">⚖️ ${escHtml(getLocalizedPack(p))}</span>` : ''}
         <span class="qv-meta-tag">ID: ${escHtml(p.id)}</span>
         ${p.barcode ? `<span class="qv-meta-tag">📦 ${escHtml(p.barcode)}</span>` : ''}
       </div>
@@ -1322,7 +1489,9 @@ function addToCart(p) {
     cart.push({
       id: p.id,
       title: p.title,
+      title_hi: p.title_hi || '',
       packSize: p.packSize || '',
+      description_hi: p.description_hi || '',
       price: p.sale_price || 0,
       image: p.image,
       image2: p.image2 || '',
@@ -1475,11 +1644,14 @@ function updateTitle() {
   const el = document.getElementById('productsTitle');
   if (!el) return;
   if (activeBrand !== 'ALL') {
-    el.textContent = `🏷️ ${activeBrand}`;
+    const sBr = allProducts.find(p => p.brand === activeBrand);
+    el.textContent = `🏷️ ${getLocalizedBrand(activeBrand, sBr && sBr.brand_hi)}`;
   } else if (activeSubcategory !== 'ALL') {
-    el.textContent = `${getSubcatIcon(activeSubcategory, activeCategory)} ${activeSubcategory}`;
+    const sSub = allProducts.find(p => p.subcategory === activeSubcategory);
+    el.textContent = `${getSubcatIcon(activeSubcategory, activeCategory)} ${getLocalizedSubcategory(activeSubcategory, sSub && sSub.subcategory_hi)}`;
   } else if (activeCategory !== 'ALL') {
-    el.textContent = `${getCatIcon(activeCategory)} ${activeCategory}`;
+    const sCat = allProducts.find(p => p.category === activeCategory);
+    el.textContent = `${getCatIcon(activeCategory)} ${getLocalizedCategory(activeCategory, sCat && sCat.category_hi)}`;
   } else {
     el.textContent = t('allProducts');
   }
@@ -1488,7 +1660,9 @@ function updateTitle() {
 function updateSubtitle(totalCount, inStockCount) {
   const el = document.getElementById('productsSubtitle');
   if (!el) return;
-  el.textContent = `Showing ${totalCount} products (${inStockCount} in stock first)`;
+  el.textContent = currentLang === 'hi'
+    ? `${totalCount} प्रोडक्ट्स दिखाए जा रहे हैं (${inStockCount} उपलब्ध पहले)`
+    : `Showing ${totalCount} products (${inStockCount} in stock first)`;
 }
 
 // ============================================================
@@ -1627,7 +1801,7 @@ function renderCartPanel() {
            data-cat="${escHtml(item.category || 'DEFAULT')}" data-pid="${escHtml(item.id)}" data-ptitle="${escHtml(item.title)}"
            onerror="handleProductImgError(this)" />
       <div class="cart-item-info">
-        <div class="cart-item-name">${escHtml(item.title)} ${item.packSize ? `(${escHtml(item.packSize)})` : ''}</div>
+        <div class="cart-item-name">${escHtml(getLocalizedTitle(item))} ${item.packSize ? `(${escHtml(getLocalizedPack(item))})` : ''}</div>
         <div class="cart-item-price">${item.price > 0 ? '₹' + item.price : 'Confirm rate'}</div>
       </div>
       <div class="cart-item-right">
@@ -1751,9 +1925,12 @@ function renderCartPanel() {
       } catch (err) {}
       if (deliveryMode === 'delivery') localStorage.setItem('mm_cust_address', address);
 
-      const lines = cart.map(i =>
-        `• ${i.title}${i.packSize ? ' (' + i.packSize + ')' : ''}\n  ID: ${i.id} | Qty: ${i.qty}${i.price > 0 ? ` | ₹${i.price} × ${i.qty} = ₹${i.price * i.qty}` : ''}`
-      ).join('\n');
+      const lines = cart.map(i => {
+        const biTitle = (currentLang === 'hi' && i.title_hi && i.title_hi !== i.title)
+          ? `${i.title_hi} (${i.title})`
+          : i.title;
+        return `• ${biTitle}${i.packSize ? ' (' + i.packSize + ')' : ''}\n  ID: ${i.id} | Qty: ${i.qty}${i.price > 0 ? ` | ₹${i.price} × ${i.qty} = ₹${i.price * i.qty}` : ''}`;
+      }).join('\n');
       const orderType = deliveryMode === 'delivery' ? 'Home Delivery 🚚' : 'Store Pickup 🏪';
       const addrLine  = deliveryMode === 'delivery' ? `\nAddress: ${address}` : '';
       const minNote   = (deliveryMode === 'delivery' && sum < minOrd) ? `\n_(Note: Order is under ₹${minOrd} free-delivery threshold)_` : '';
