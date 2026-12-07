@@ -3,7 +3,7 @@
    Cache visited pages + assets for offline
    ============================================= */
 
-const CACHE_NAME = 'maya-mart-v10';
+const CACHE_NAME = 'maya-mart-v11';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
